@@ -1,0 +1,4 @@
+Questions before changing it
+1. What counts as “last displayed”? The screenshots say the Executor updates _lumen_last_displayed_artifacts after capture. If a turn captures two tables and the final answer shows only one, does a follow-up like “show row 2” resolve to the table the caller saw? Does Orchestration update that state after successful materialization?
+2. Which delivery paths should the change cover? The screenshots document direct sync and Kafka async. Do the final SSE event and the sync 202 result URL use the same response builder, and should they follow the same artifact behavior?
+3. What should be guaranteed when capture fails? If an eligible large result cannot be saved, is passing it through to the model intentional for backward compatibility, or should the model-context size limit still apply in that case?
