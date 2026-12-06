@@ -1,9 +1,37 @@
-Inspect existing Gemini, Claude and Stellar model integrations.
-Identify how existing user-uploaded PDFs and images reach each model.
-Reuse that conversion mechanism for stored artifacts.
-Remove hardcoded Gemini-only eligibility.
-Determine support through actual model and adapter capabilities.
-Support both AUTO and ON_DEMAND for compatible providers.
-Apply provider-specific MIME, file-size and request limits.
-Validate single-file and multiple-file workflows for both Gemini and Claude.
-Avoid additional LLM calls, configuration flags and unnecessary abstraction layers.
+Additional Phase 6 simplification requirement:
+
+Review all artifact-related constants and configuration
+fields in agent_metadata.py and agentic_usecase_config.py.
+
+Expose only these five business-level settings:
+
+1. enable_artifact_capture
+2. artifact_input_mode
+3. default_min_bytes
+4. min_table_rows
+5. max_artifact_bytes (optional, default None)
+
+Move internal query, pagination, document processing
+and resource-protection constants to their existing
+owning modules where appropriate.
+
+Do not create additional configuration classes,
+configuration files or abstraction layers.
+
+Remove redundant constants and duplicate validations
+only after verifying actual callers and existing tests.
+
+Remove artifact-specific model attachment limits
+of five files and 20 MiB. Reuse the existing model
+input pipeline and its genuine infrastructure limits.
+
+Do not modify Claude, Gemini or Stellar generators.
+
+Internal reader limits must never prevent artifact
+creation or persistence.
+
+Ensure preview limits do not silently truncate explicit
+full-content requests or produce incorrect aggregates.
+
+Report before-and-after configuration fields,
+constants, production lines and test results.
