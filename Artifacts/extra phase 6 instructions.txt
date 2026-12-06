@@ -35,3 +35,35 @@ full-content requests or produce incorrect aggregates.
 
 Report before-and-after configuration fields,
 constants, production lines and test results.
+
+
+
+Review the newly introduced sensitive-content detection
+logic in open_api_tool_builder.py.
+
+1. Verify whether existing platform sanitization and
+   redaction utilities already provide equivalent behavior.
+
+2. Reuse existing functionality wherever possible.
+
+3. Execute artifact-specific echo detection only when
+   an artifact reference has actually been resolved
+   into a downstream tool input.
+
+4. Ordinary OpenAPI tool calls must incur no additional
+   artifact-related response scanning or decoding.
+
+5. Avoid repeated encoding, decoding, recursive traversal
+   and unnecessary copies of large payloads.
+
+6. Preserve legitimate business responses and newly
+   generated output files.
+
+7. Remove redundant helpers, constants and validations
+   where existing protections are equivalent.
+
+8. Demonstrate the necessity of each remaining helper
+   through focused regression tests.
+
+Do not introduce a generic data-loss-prevention framework
+inside the artifact service.
