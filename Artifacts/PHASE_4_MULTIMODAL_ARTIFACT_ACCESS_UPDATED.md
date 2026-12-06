@@ -2,7 +2,39 @@
 
 **Implementation instructions for Copilot · Agent Executor**
 
-Use this guide in place of the earlier `PHASE_4_ARTIFACT_CONTENT_QUERYING.md` draft. Implement and test the changes in the existing Executor repository. Work through 4A, 4B and 4C in order. Preserve unrelated changes and report any capability you cannot verify.
+Use this guide in place of the earlier `PHASE_4_ARTIFACT_CONTENT_QUERYING.md` draft. Implement and test the changes in the existing Executor repository. Clean up the existing Phase 1–3 artifact changes first. Then work through 4A, 4B and 4C in order. Preserve unrelated changes and report any capability you cannot verify.
+
+## Mandatory scope rule for Copilot
+
+**Make the smallest change that satisfies each cleanup or Phase 4 requirement.** Apply this rule to all four phases. Keep all required behavior, authorization, resource limits and tests.
+
+1. Before editing, check the working tree and trace the existing code path. Briefly identify the missing behavior and the smallest set of changes needed. Continue implementation without waiting for approval. If the behavior already works, preserve it and remove only verified redundancy.
+2. Extend the existing metadata model, plugin, tool, store and provider adapter where needed. Choose one integration point for each behavior. For example, if the metadata model already validates enums and supplies defaults, add the field there and skip the standalone resolver shown below.
+3. Add a file, helper, class or dependency only when a concrete requirement needs it and existing code cannot cover it cleanly. Avoid speculative abstractions, duplicate validators, generic frameworks, new services, caches, feature flags and compatibility code for unpublished drafts. Keep `artifact_input_mode` as the only new use-case key.
+4. Keep changes local. Leave unrelated refactors, renames, formatting, dependency upgrades and pre-existing failures alone. Run delivery regressions without editing Orchestration. Keep documentation changes to the affected sections of `artifact-lifecycle.md`.
+5. Reuse existing tests and fixtures. Add focused cases for missing coverage and parameterize repeated scenarios. Treat the acceptance tables as outcomes to verify. A row does not require its own test file, fixture, or production branch.
+
+**Before finishing**, review the diff against the starting state, including new files. Remove any unnecessary edits you introduced. Keep earlier-phase deletions confined to the cleanup scope below. For each changed file, identify the requirement it serves. Explain any new dependency or module in one sentence. Once the required behavior and checks are covered, stop.
+
+## Required first step — clean up Phases 1–3
+
+**Perform the cleanup in the code.** A list of suggestions alone is insufficient. Review earlier artifact changes even when already committed. Keep cleanup separate from new Phase 4 behavior so reviewers can verify it independently.
+
+1. Identify the artifact changes using branch history, the feature diff and current working-tree changes. Where history is incomplete, trace the relevant symbols and callers. Preserve unrelated edits, including changes in the same files. Never reset the branch or revert whole files to remove individual additions.
+2. Run the affected existing tests before cleanup and record baseline failures or skips. If a behavior you plan to simplify lacks coverage, add the smallest regression case that demonstrates it.
+3. Apply the following checks where the code exists. Skip items already clean. Do not manufacture a rewrite to demonstrate activity.
+
+| Earlier phase | Remove or simplify when verified redundant | Preserve |
+|---|---|---|
+| 1 · Executor ownership | Leftover placeholder builders, response-expansion hints, dead imports and unused wrappers from the retired response flow | Compact references, existing query selectors and ordinary final delivery. Keep Orchestration read-only during this review. |
+| 2 · File capture | Repeated Base64 decoding, duplicate MIME maps, unnecessary byte copies, unused adapters and duplicate sanitization logic | Exact original bytes, transport-specific handling, safe logging at every output boundary, scoped reads and atomic writes |
+| 3 · Byte thresholds | Superseded row or character triggers, repeated size calculations, duplicate policy resolution and obsolete budget counters | Exact UTF-8 and decoded byte measurements, inclusive boundaries, stable source order, one shared result budget, legacy configuration and retry behavior |
+
+4. Check static and dynamic callers before deleting code. Inspect ADK plugin registration, tool factories, configuration aliases, serialization, supported provider paths and tests. A missing direct Python call alone does not prove a symbol is unused. Remove unused imports, debug output, abandoned code, pass-through helpers and dependencies introduced solely for removed paths. Consolidate equivalent tests only when their distinct assertions remain covered.
+5. Preserve deployed migrations, stored data, public contracts, authorization, expiry, error handling and concurrency safeguards. Retain independent checks at different trust boundaries. For example, a streaming size check protects memory before buffering, while the callback enforces the shared result budget. Keep both. If removal is uncertain, retain the code and briefly state why.
+6. Rerun the same tests after cleanup and inspect the diff before adding Phase 4. Fix regressions introduced by cleanup. Report pre-existing failures and skipped integration tests separately. For any unclear change that cannot be verified, undo only that cleanup edit and continue with independent work.
+
+In the final chat report, separate **Phases 1–3 cleanup** from **Phase 4 additions**. Summarize what was removed, why it was redundant and which tests protected the behavior. If no safe removal was found for a phase, say so. Avoid deletion quotas and new cleanup reports or scripts.
 
 **Target scenario.** A user asks to compare the November and December statements. Two tools return PDFs. In `AUTO`, Executor stores both originals, labels each source and supplies both documents together to the primary agent when the route and request budget allow it. The agent can then compare them in its ordinary next generation. If the files were saved earlier, the agent can request both by ID in one tool call. Neither flow changes final-response delivery.
 
@@ -73,7 +105,7 @@ Accept explicit `ON_DEMAND` as equivalent to omission. Reject null, empty, missp
 
 1. Trace the pinned ADK, Gen AI SDK, provider adapter, plugin order, retries, streaming, telemetry and actual outbound serializer. Check whether this branch supports multimodal function responses for the deployed route. Prove the path with a two-part fixture before relying on it. Check model support separately from `EXTENSION_MAP` storage support.
 2. After commit, record scoped descriptors for every accepted file. Include the committed ID, source tool and call ID, original call position, part position, safe name, canonical MIME, size and a stable source label. Keep rejected positions and bounded reasons so a rejected second PDF cannot make a pair appear complete. Never publish provisional IDs. If staging fails after commit, preserve committed refs and report unavailable input without a second write.
-3. Accumulate across callbacks for the same invocation, agent and generating model step. Use a concurrency-safe request-owned collector passed to child tasks. Avoid process globals, last-writer-wins session keys and isolated child context assignments that the parent cannot see. Group parallel returns by the originating model turn. Sort by original call order and source position. Deduplicate retry deliveries by committed ID and selection. Preserve independently committed files with equal names or bytes.
+3. Accumulate across callbacks for the same invocation, agent and generating model step. Reuse concurrency-safe request state shared with child tasks. Add a small local collection only if needed. Avoid process globals, last-writer-wins session keys and isolated child context assignments that the parent cannot see. Group parallel returns by the originating model turn. Sort by original call order and source position. Deduplicate retry deliveries by committed ID and selection. Preserve independently committed files with equal names or bytes.
 4. At the existing next-model boundary, after all relevant tool results arrive, freeze the selection. Use `before_model_callback` or the equivalent pinned outbound adapter on a request-local copy. Preserve function names, call IDs, role ordering, thought signatures, existing user attachments and unrelated parts. Prefer SDK-native multimodal `functionResponse` parts attached to each matching current response. For a later `load` bind the parts to that tool response. Never rewrite historical events, fabricate a user message, append Base64 text or attach the same bytes twice. Continue normal generation. If the route cannot represent this safely, send metadata and a bounded reason.
 5. Check every member under trusted `consumer_coin`, `usecase_id`, `session_id`, kind, expiry and model-egress permission before fetching any file bytes. Use `get_file_bytes` for authorized reads. A bounded request-local buffer of already committed originals may avoid a second read after fresh authorization and integrity checks. Verify size and checksum, then recheck scope and expiry before dispatch. Release DB connections before parsing or inference.
 6. Build all selected parts off to the side. Install the complete group and its visibility descriptor together on the transient copy. Include label, safe name, artifact ID, source call, exact page coverage and `attached` or `unavailable` status per authorized source. Keep inaccessible targets generic. Give the model an unambiguous mapping between labels and parts. A persisted reference or `staged` result alone must never imply a successful attachment.
@@ -230,7 +262,7 @@ Keep the Phase 3 capture policy independent. A 25 MiB stored file can require co
 | Expanded archive data / image pixels per call | 100 MiB / 20 million |
 | Local extraction wall time | 10 seconds or remaining request time, whichever is shorter |
 
-Use finite, validated deployment limits for parser memory, queue depth, worker concurrency, archive entries, decompression ratios and cumulative calls/output per agent invocation. Reuse existing runtime controls. If absent, size the worker pool from the measured per-worker peak and pod memory reserve. Queue saturation should return a bounded busy result. Apply the remaining execution deadline to all processing. Avoid holding database connections during parsing or inference.
+Use finite, validated deployment limits for parser memory, queue depth, worker concurrency, archive entries, decompression ratios and cumulative calls/output per agent invocation. Reuse existing runtime controls. Do not create a general worker pool for this feature. If an expensive reader needs extra isolation, use the smallest bounded mechanism that enforces its limits. Queue saturation should return a bounded busy result. Apply the remaining execution deadline to all processing. Avoid holding database connections during parsing or inference.
 
 Before reading bytes, verify the metadata and operation. Read files with the existing scoped `get_file_bytes` method, rechecking kind, ID, consumer, use case, session and expiry. Respect the same checks for table and text reads. Return the same generic `not_found` response for inaccessible, expired or absent artifacts. Recheck permission and expiry before releasing results after prolonged work. Bind any continuation to the same scope, source version, operation and selectors. Never trust a cursor as authorization.
 
@@ -305,9 +337,9 @@ id,month,direction,amount
 | Limits and failures | Validate real serialized byte boundaries, escaped characters, pagination continuity, excessive decompression, sparse worksheets, timeouts, cancellation, corrupt files and concurrent requests with distinct policies. |
 | Isolation | Verify no raw binary, Base64, signed URLs or extracted content in logs. Check that queried content never triggers recursive capture, materialization or final-response attachments. Confirm delivery regressions for HTTP, SSE, Kafka and hybrid. |
 
-Run the real PostgreSQL suite with `ARTIFACT_IT_PG_URL` targeting a disposable integration database. The Phase 3 report showed 13 skipped PostgreSQL tests. Report executed and skipped counts separately. Run the full Executor unit suite, focused reader and callback tests, affected delivery tests and `git diff --check`. Record peak memory, concurrent worker count, elapsed time and maximum response size for large-file tests.
+Run the real PostgreSQL suite with `ARTIFACT_IT_PG_URL` targeting a disposable integration database. The Phase 3 report showed 13 skipped PostgreSQL tests. Report executed and skipped counts separately. Run the full Executor unit suite, focused reader and callback tests, affected delivery tests and `git diff --check`. Use existing profiling tools for large-file measurements. Report unavailable measurements without adding a benchmarking framework.
 
-**Return a completion report** with changed files, effective configuration, actual ADK call examples, sample bounded results, per-format supported operations, disabled capabilities and reasons, test commands and results, and outstanding integration gaps. Update `artifact-lifecycle.md` from the verified implementation. Mark a format complete only after a successful content query.
+**Return a concise completion report in chat** with changed files, effective configuration, actual ADK call examples, sample bounded results, per-format supported operations, disabled capabilities and reasons, test commands and results, and outstanding integration gaps. Update `artifact-lifecycle.md` from the verified implementation. Mark a format complete only after a successful content query.
 
 ## Technical references
 
