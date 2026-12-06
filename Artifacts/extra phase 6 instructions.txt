@@ -1,0 +1,9 @@
+Inspect existing Gemini, Claude and Stellar model integrations.
+Identify how existing user-uploaded PDFs and images reach each model.
+Reuse that conversion mechanism for stored artifacts.
+Remove hardcoded Gemini-only eligibility.
+Determine support through actual model and adapter capabilities.
+Support both AUTO and ON_DEMAND for compatible providers.
+Apply provider-specific MIME, file-size and request limits.
+Validate single-file and multiple-file workflows for both Gemini and Claude.
+Avoid additional LLM calls, configuration flags and unnecessary abstraction layers.
