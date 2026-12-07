@@ -1,0 +1,44 @@
+Read the updated copilot-instructions.md completely.
+
+Our primary objective is to make lumen-mcp-governance
+lightweight, reusable, intuitive and extremely easy
+to integrate across MCP repositories.
+
+Prioritize Phase 0 and Phase 1.
+
+The target developer experience is:
+
+1. Developers continue using native FastMCP.
+2. Configure shared governance settings once.
+3. Assign reusable governance profiles to tools.
+4. Call govern() once during server startup.
+
+All remaining governance setup should be handled
+internally by the library.
+
+Do not compromise any existing security, validation,
+authorization, runtime enforcement or quality feature.
+
+Reuse the existing implementation wherever possible.
+Do not create another governance engine.
+
+Avoid unnecessary abstractions, configuration files,
+dependencies, classes and repetitive parameters.
+
+Maintain complete backward compatibility.
+
+Create runnable examples demonstrating:
+- A new MCP server.
+- An existing MCP server.
+- Multiple tools sharing governance profiles.
+- PostgreSQL-backed declarations.
+- Production authentication integration.
+
+Compare the existing and simplified integration
+side by side, including code length, configuration
+complexity and runtime performance.
+
+Run all existing tests and add regression tests proving
+equivalent governance enforcement.
+
+Do not commit, push or deploy.
